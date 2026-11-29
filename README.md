@@ -5,6 +5,7 @@ Jeu web pour apprendre à lire l'arabe (5 à 9 ans). L'enfant devient le gardien
 ## Contenu
 
 - `public/index.html` : le jeu complet (7 mondes, carte, Grand Livre, discussion avec les gardiens, espace parent). Il fonctionne aussi hors ligne, sans les fonctions IA.
+- `public/extras.js` : les trois langues d'aide (arabe seul, français, anglais), la phonétique sous les mots arabes et la lecture à voix haute avec le micro.
 - `api/` : fonctions Vercel pour l'IA.
   - `chat.js` : Loumi, Naktouch, Naghma et Hakim répondent à l'enfant en arabe vocalisé, avec la traduction.
   - `story.js` : Hakim écrit une nouvelle histoire courte avec trois questions de compréhension.

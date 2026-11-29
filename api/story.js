@@ -1,7 +1,7 @@
 // A brand-new mini story with three questions, for the Palace of Stories.
 // The reply is validated before it reaches the child; the game keeps its
 // built-in stories as a fallback.
-import { askJson, STORY_MODEL, SAFETY, limited, params, isArabic, vocalised, clean } from '../lib/ai.js';
+import { askJson, STORY_MODEL, SAFETY, limited, params, isArabic, vocalised, clean, helpLang } from '../lib/ai.js';
 
 const THEMES = ['un chat et un poisson', 'une abeille et une fleur', 'un chameau dans le désert', 'la lune et une étoile', 'un oiseau et un arbre', 'un ballon dans le jardin', 'une petite fille et un livre', 'un garçon et un vélo', 'la pluie et un parapluie', 'un lapin et une carotte', 'Naktouch qui cache un point', 'Loumi qui trouve une lettre'];
 
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   try {
     const s = await askJson({
       model: STORY_MODEL,
-      system: `${SAFETY}\n\nTu écris une mini-histoire à lire, avec des questions de compréhension.\nRéponds UNIQUEMENT avec ce JSON :\n{"ar":["phrase 1","phrase 2","phrase 3"],"fr":"traduction française de l'histoire","qs":[{"q":"question en arabe","fr":"question en français","choices":["bonne réponse","mauvaise","mauvaise"],"emoji":["🙂","🙂","🙂"]}]}`,
+      system: `${SAFETY}\n\nTu écris une mini-histoire à lire, avec des questions de compréhension.\nRéponds UNIQUEMENT avec ce JSON :\n{"ar":["phrase 1","phrase 2","phrase 3"],"fr":"traduction ${helpLang(p).adj} de l'histoire","qs":[{"q":"question en arabe","fr":"question en ${helpLang(p).name}","choices":["bonne réponse","mauvaise","mauvaise"],"emoji":["🙂","🙂","🙂"]}]}`,
       prompt: `Thème : ${theme}. Niveau ${level} sur 3 (niveau 1 : phrases de 3 ou 4 mots ; niveau 3 : phrases de 6 mots).\nExactement 3 phrases et exactement 3 questions. Chaque question a 3 choix d'un ou deux mots arabes vocalisés ; le PREMIER choix est la bonne réponse et elle se trouve dans l'histoire. "emoji" donne un émoji DIFFÉRENT qui illustre chaque choix. Les questions et les choix sont eux aussi entièrement vocalisés.${weak ? `\nUtilise si possible des mots contenant ces lettres à réviser : ${weak}.` : ''}`,
       maxOutputTokens: 1500,
       check: s => Array.isArray(s.ar) && s.ar.length === 3 && s.ar.every(x => isArabic(x) && vocalised(x) && x.length < 90)
