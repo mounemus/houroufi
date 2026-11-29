@@ -80,7 +80,7 @@ for (let w = 0; w < 7; w++) {
     if (k === 1 && (await p.locator('#nextRow .mic').count())) {
       micSeen++;
       await p.evaluate(() => { const c = L.list[L.k]; window.__say = c.read || (c.transform && c.transform.neu) || c.afterSpeak; });
-      await p.click('#nextRow .mic'); await p.waitForTimeout(150);
+      await p.click('#nextRow .mic'); await p.waitForSelector('#nextRow .mic.done', { timeout: 3000 }).catch(() => {});
       if (!(await p.locator('#nextRow .mic.done').count())) fail('reading aloud not accepted in world ' + (w + 1));
     }
     await p.click('#nextRow .big-btn'); k++;
@@ -96,11 +96,11 @@ const miss = await p.evaluate(() => Object.keys(S.miss).length);
 // 3. reading studio: a wrong reading, then a right one
 await p.click('#openStudio'); await p.waitForTimeout(150); await checkEnglish('studio');
 const before = await p.evaluate(() => S.voice);
-await p.evaluate(() => { window.__say = 'مرحبا'; }); await p.click('#studioMic'); await p.waitForTimeout(150);
+await p.evaluate(() => { window.__say = 'مرحبا'; }); await p.click('#studioMic'); await p.waitForTimeout(500);
 if ((await p.evaluate(() => S.voice)) !== before) fail('a wrong reading was accepted');
 await checkEnglish('studio after a miss');
 await p.evaluate(() => { window.__say = $('#studioWord').firstChild.textContent.replace(/[ً-ْ]/g, ''); });
-await p.click('#studioMic'); await p.waitForTimeout(150); await shot('studio');
+await p.click('#studioMic'); await p.waitForTimeout(500); await shot('studio');
 if ((await p.evaluate(() => S.voice)) !== before + 1) fail('a right reading was refused');
 await p.click('#studioNext'); await p.click('#studio [data-go="map"]');
 
