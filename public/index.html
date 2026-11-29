@@ -160,6 +160,17 @@ input.name{font-family:inherit;font-size:26px;text-align:center;border:0;border-
 .bars .b{height:12px;border-radius:99px;background:#eee;overflow:hidden}.bars .b i{display:block;height:100%;background:var(--c)}
 .gate input{font-family:inherit;font-size:22px;width:90px;text-align:center;border-radius:14px;border:2px solid #ddd;padding:6px}
 .ai-tag{font-size:13px;background:#F4F0FF;color:#6D3FD6;border-radius:99px;padding:2px 10px;font-weight:800;direction:ltr}
+.seg{display:inline-flex;background:var(--card);border-radius:999px;box-shadow:var(--shadow);padding:4px;gap:2px}
+.seg button{border-radius:999px;padding:8px 16px;font-weight:800;font-size:17px;background:none;color:var(--soft)}
+.seg button.sel{background:var(--turq);color:#fff}
+.ph{display:block;direction:ltr;unicode-bidi:isolate;font:600 17px/1.4 system-ui,sans-serif;color:#7A5AF8;letter-spacing:.02em;text-shadow:none;margin-top:2px}
+.story .ph,.sentence .ph{font-size:15px}
+.next-row{display:flex;gap:14px;justify-content:center;align-items:center}
+.mic{background:var(--orange);color:#fff}.mic.done{background:#2E9E5B;opacity:.7}
+.rec{animation:pulse 1s infinite;background:#E5484D!important;color:#fff}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 0 12px rgba(229,72,77,.18)}}
+#studio{gap:10px}
+#studioWord.long{font-size:clamp(30px,7vw,46px)}
 @media (max-width:560px){
   .region{width:94%}
   .choice{min-width:80px;min-height:80px;font-size:46px}
@@ -184,8 +195,9 @@ input.name{font-family:inherit;font-size:26px;text-align:center;border:0;border-
   <div class="logo-lat">HOUROUFI</div>
   <p class="slogan">كُلُّ حَرْفٍ قُوَّةٌ، وَكُلُّ كَلِمَةٍ مُغَامَرَةٌ<br><span class="fr">Chaque lettre est un pouvoir, chaque mot est une aventure.</span></p>
   <button class="big-btn" id="play">اِلْعَبْ<small class="fr">Jouer</small></button>
-  <div class="row" style="margin-top:14px">
-    <button class="pill" id="frToggle">🇫🇷 <span id="frState">Français : oui</span></button>
+  <div class="seg" id="langSeg" dir="ltr" style="margin-top:14px"><button data-l="ar">العربية</button><button data-l="fr">Français</button><button data-l="en">English</button></div>
+  <div class="row" style="margin-top:10px">
+    <button class="pill" id="phonToggle" dir="ltr">🔤 <span id="phonState">Phonétique : non</span></button>
     <button class="pill" id="openParent" dir="ltr">👨‍👩‍👧 Espace parent</button>
   </div>
 </section>
@@ -212,6 +224,7 @@ input.name{font-family:inherit;font-size:26px;text-align:center;border:0;border-
   </div>
   <div class="map-head"><div id="mapAv"></div><div class="hello" id="mapHello" style="flex:1"></div></div>
   <button class="big-btn turq" id="openChat" style="font-size:22px;padding:10px 26px;margin:10px auto 0">💬 تَكَلَّمْ مَعَ الْحُرَّاسِ<small class="fr">Parle avec les gardiens</small></button>
+  <button class="big-btn" id="openStudio" style="font-size:22px;padding:10px 26px;margin:10px auto 0">🎤 أَقْرَأُ بِصَوْتِي<small class="fr">Je lis à voix haute</small></button>
   <div class="map" id="mapList"></div>
 </section>
 
@@ -247,6 +260,19 @@ input.name{font-family:inherit;font-size:26px;text-align:center;border:0;border-
   <p style="font-size:20px;margin:0" id="bookMsg"></p>
 </section>
 
+<!-- ============ READING STUDIO ============ -->
+<section class="screen" id="studio">
+  <div class="bar"><button class="icon-btn" data-go="map" aria-label="carte">🗺️</button><span class="pill" dir="ltr" id="studioCount"></span><span class="pill" dir="ltr" id="studioStars"></span></div>
+  <div class="guide"><div id="studioChar"></div><div class="bubble">اِسْمَعْ ثُمَّ اقْرَأْ بِصَوْتٍ عَالٍ<div class="fr" id="studioMsg"></div></div></div>
+  <div class="stage" id="studioCard"><div class="emoji" id="studioEmo"></div><div class="word" id="studioWord"></div><div class="fr" id="studioFr"></div></div>
+  <div class="row" style="gap:16px;margin-top:6px">
+    <button class="big-btn turq" id="studioHear" style="font-size:22px;padding:12px 22px">🔊 اِسْمَعْ<small class="fr">Écouter</small></button>
+    <button class="big-btn" id="studioMic" style="font-size:22px;padding:12px 22px">🎤 اِقْرَأْ<small class="fr">Lire</small></button>
+    <span id="studioSelf" class="row"><button class="pill-btn" id="studioOk" dir="ltr">✅ <span>J’ai bien lu</span></button><button class="pill-btn" id="studioAgain" dir="ltr">🔁 <span>Encore une fois</span></button></span>
+  </div>
+  <button class="pill-btn" id="studioNext" style="margin:14px auto 0">التَّالِي <span class="fr">Suivant</span> ⬅️</button>
+</section>
+
 <!-- ============ CHAT ============ -->
 <section class="screen" id="chat">
   <div class="bar"><button class="icon-btn" data-go="map" aria-label="carte">🗺️</button><span class="ai-tag">✨ IA</span></div>
@@ -264,7 +290,7 @@ input.name{font-family:inherit;font-size:26px;text-align:center;border:0;border-
     <div class="glass"><h2>Progression</h2><div class="bars" id="pBars" style="margin-top:8px"></div></div>
     <div class="glass"><h2>À revoir</h2><p id="pWeak" style="margin:6px 0 0"></p></div>
     <div class="glass"><h2>Conseil personnalisé <span class="ai-tag">✨ IA</span></h2><p id="pAdvice" style="margin:6px 0">Un conseil rédigé à partir des résultats ci-dessus. Seuls les scores sont envoyés, jamais le prénom.</p><button class="pill-btn" id="pAsk">Demander un conseil</button></div>
-    <div class="glass"><h2>Réglages</h2><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="pill-btn" id="pVoice"></button><button class="pill-btn" id="pReset">Effacer la progression</button></div></div>
+    <div class="glass"><h2>Réglages</h2><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="pill-btn" id="pVoice"></button><button class="pill-btn" id="pMic"></button><button class="pill-btn" id="pReset">Effacer la progression</button></div><p style="margin:8px 0 0;font-size:14px;color:var(--soft)">Le micro utilise la reconnaissance vocale de votre navigateur. Houroufi n’enregistre rien.</p></div>
   </div>
 </section>
 
@@ -282,9 +308,10 @@ const MARKS = /[ً-ْٰ]/;
 
 /* ---------- persistence (optional) ---------- */
 const KEY='houroufi.v2';
-let S = {name:'', cape:'#FF8A3D', emblem:'ح', stars:[0,0,0,0,0,0,0], fr:true, miss:{}, aiVoice:true};
+let S = {name:'', cape:'#FF8A3D', emblem:'ح', stars:[0,0,0,0,0,0,0], fr:true, miss:{}, aiVoice:true, lang:'', phon:false, mic:true, voice:0, read:{}};
 const ONLINE = location.protocol.startsWith('http');
 try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw)); }catch(e){}
+if(!S.lang) S.lang = S.fr===false ? 'ar' : 'fr'; // help language: 'ar' (none), 'fr' or 'en'
 const save = () => { try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
 
 /* ---------- characters (inline SVG) ---------- */
@@ -418,10 +445,10 @@ const TRANSFORMS = [ // old, index of letter to change, new letter, expected res
   ['قِطَار',0,'م','مَطَار','🚆','🛫','Train → Aéroport']
 ];
 const SENTENCES = [
-  ['افْتَحِ الْبَابَ','🚪','Ouvre la porte.'],['كُلِ التُّفَّاحَةَ','🍎','Mange la pomme.'],
-  ['اشْرَبِ الْحَلِيبَ','🥛','Bois le lait.'],['اقْرَأِ الْكِتَابَ','📖','Lis le livre.'],
-  ['ارْكَبِ الدَّرَّاجَةَ','🚲','Monte sur le vélo.'],['أَطْعِمِ الْقِطَّ','🐱','Nourris le chat.'],
-  ['الْبَسِ الْقُبَّعَةَ','🧢','Mets la casquette.'],['الْعَبْ بِالْكُرَةِ','⚽','Joue avec le ballon.']
+  ['اِفْتَحِ الْبَابَ','🚪','Ouvre la porte.'],['كُلِ التُّفَّاحَةَ','🍎','Mange la pomme.'],
+  ['اِشْرَبِ الْحَلِيبَ','🥛','Bois le lait.'],['اِقْرَأِ الْكِتَابَ','📖','Lis le livre.'],
+  ['اِرْكَبِ الدَّرَّاجَةَ','🚲','Monte sur le vélo.'],['أَطْعِمِ الْقِطَّ','🐱','Nourris le chat.'],
+  ['اِلْبَسِ الْقُبَّعَةَ','🧢','Mets la casquette.'],['اِلْعَبْ بِالْكُرَةِ','⚽','Joue avec le ballon.']
 ];
 const STORIES = [
   { ar:['ذَهَبَ سَامِي إِلَى الْحَدِيقَةِ.','رَأَى قِطًّا صَغِيرًا.','أَعْطَى سَامِي الْقِطَّ حَلِيبًا.'],
@@ -471,7 +498,7 @@ function genLetters(){
       speak:word, hint:`C’est la lettre « ${name} ».`,
       choices: shuffle([l,...others]).map(x=>({html:x, ok:x===l})),
       after:`<div class="emoji">${emo}</div><div class="word"><span class="hl">${l}</span></div><div style="font-size:30px;font-weight:800">${name}</div>`,
-      afterSpeak:name };
+      afterSpeak:name, read:word };
   });
 }
 function genDots(){
@@ -487,7 +514,8 @@ function genDots(){
   });
 }
 function genVowels(){
-  const H = [['َ','a','fatḥa'],['ِ','i','kasra'],['ُ','ou','ḍamma'],['ْ','—','sukūn']];
+  const ou = S.lang==='fr' ? 'ou' : 'u';
+  const H = [['َ','a','fatḥa'],['ِ','i','kasra'],['ُ',ou,'ḍamma'],['ْ','—','sukūn']];
   const L = [['ا','a'],['ي','i'],['و','ou']]; // long vowel carriers with fatha/kasra/damma
   const out=[];
   const letters = sample(Object.keys(TRANSLIT),6);
@@ -498,14 +526,14 @@ function genVowels(){
       const k = i===3 ? 3 : i%3;
       const target = l+set[k][0];
       const snd = k===3 ? `${t} (sans voyelle · sukūn)` : t+set[k][1];
-      out.push({ say:['اسْمَعْ وَاخْتَرِ الصَّوْتَ','Écoute et choisis le bon son'],
+      out.push({ say:['اِسْمَعْ وَاخْتَرِ الصَّوْتَ','Écoute et choisis le bon son'],
         stage:`<div style="font-size:64px">🎵</div><div class="word" style="direction:ltr;font-size:clamp(40px,10vw,64px)">« ${snd} »</div>`,
         speak:target, hint:`${set[k][2]} : ${k===0?'un petit trait au-dessus':k===1?'un petit trait en dessous':k===2?'une petite boucle au-dessus':'un petit rond au-dessus'}.`,
         choices: shuffle(set.map(h=>l+h[0])).map(x=>({html:x, ok:x===target})),
         after:`<div class="word">${target}</div><div class="fr">${set[k][2]}</div>`, afterSpeak:target });
     } else {
       const k = i===4 ? rand([0,1,2]) : rand([0,1,2]);
-      const vs = [['َا','ā'],['ِي','ī'],['ُو','oū']];
+      const vs = [['َا','ā'],['ِي','ī'],['ُو',ou==='ou'?'oū':'ū']];
       const target = l+vs[k][0];
       out.push({ say:['حَرْفُ مَدٍّ: صَوْتٌ طَوِيلٌ!','Voyelle longue : un son qui dure !'],
         stage:`<div style="font-size:64px">🎶</div><div class="word" style="direction:ltr;font-size:clamp(40px,10vw,64px)">« ${t}${vs[k][1]} »</div>`,
@@ -542,7 +570,7 @@ function genTransform(){
 function genSentences(){
   const all = SENTENCES.map(s=>s[1]);
   return prioritize(SENTENCES,6,x=>'S:'+x[0]).map(([s,emo,fr])=>({
-    key:'S:'+s, say:['اقْرَأْ وَافْعَلْ!','Lis la phrase et fais l’action !'],
+    key:'S:'+s, say:['اِقْرَأْ وَافْعَلْ!','Lis la phrase et fais l’action !'],
     stage:`<div class="sentence">${s}</div><div class="fr">${fr}</div>`, speak:s,
     hint:'Lis le dernier mot : c’est l’objet à toucher.',
     choices: shuffle([emo,...sample(all.filter(x=>x!==emo),3)]).map(x=>({html:x, ok:x===emo})),
@@ -553,7 +581,7 @@ async function aiStory(){
   try{
     const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),25000);
     const done=S.stars[6]; const weak=Object.keys(S.miss).filter(k=>/^[LP]:/.test(k)).map(k=>k.slice(2)).slice(0,5).join(' ');
-    const r=await fetch('/api/story?level='+Math.min(3,done+1)+'&weak='+encodeURIComponent(weak),{signal:ctl.signal}); clearTimeout(t);
+    const r=await fetch('/api/story?level='+Math.min(3,done+1)+'&weak='+encodeURIComponent(weak)+'&lang='+S.lang,{signal:ctl.signal}); clearTimeout(t);
     if(!r.ok) return null;
     const s=await r.json(); if(!s.ar||!s.qs) return null;
     return { ai:true, ar:s.ar, fr:s.fr, qs:s.qs.map(q=>[q.q,q.fr,q.choices.map(c=>[(c.emoji?c.emoji+' ':'')+c.text,c.ok?1:0])]) };
@@ -580,17 +608,16 @@ async function genStories(){
 /* ---------- navigation ---------- */
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); window.scrollTo(0,0);
   if(id!=='level') setBg('map');
-  if(id==='map') renderMap(); if(id==='book') renderBook(); if(id==='avatar') renderAvatar(); if(id==='chat') renderChat(); if(id==='parent') renderParent(); }
+  if(id==='map') renderMap(); if(id==='book') renderBook(); if(id==='avatar') renderAvatar(); if(id==='chat') renderChat(); if(id==='parent') renderParent(); if(id==='studio' && window.renderStudio) renderStudio(); }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 
 /* ---------- title ---------- */
 function renderTitle(){
   $('#t-loumi').innerHTML=loumi(140); $('#t-nak').innerHTML=naktouch(90);
   $('#t-nag').innerHTML=naghma(80); $('#t-hak').innerHTML=hakim(90);
-  document.body.classList.toggle('nofr',!S.fr); $('#frState').textContent='Français : '+(S.fr?'oui':'non');
+  document.body.classList.toggle('nofr',S.lang==='ar');
 }
 $('#play').onclick=()=>{ tone([523,784],.1); show(S.name? 'map':'avatar'); };
-$('#frToggle').onclick=()=>{ S.fr=!S.fr; save(); renderTitle(); };
 
 /* ---------- avatar ---------- */
 const CAPES=['#FF8A3D','#E5484D','#8B5CF6','#2F6FE4','#2E9E5B','#F5B82E'];
@@ -712,7 +739,8 @@ function showNext(){
   const last=L.k===L.list.length-1;
   b.innerHTML=last?'أَحْسَنْتَ!<small class="fr">Terminer</small>':'التَّالِي<small class="fr">Continuer</small>';
   b.onclick=()=>{ L.k++; if(L.k>=L.list.length) finishLevel(); else renderChallenge(); };
-  setTimeout(()=>{ $('#nextRow').innerHTML=''; $('#nextRow').appendChild(b); },500);
+  const ch=L.list[L.k], mic=window.readAloudButton ? readAloudButton(ch) : null;
+  setTimeout(()=>{ $('#nextRow').innerHTML=''; if(mic) $('#nextRow').appendChild(mic); $('#nextRow').appendChild(b); },500);
 }
 function burst(){
   const st=$('#stage'); const em=['⭐','✨','🌟','💫'];
@@ -782,7 +810,7 @@ async function sendChat(text){
   chatBusy=true; const history=chatLog.slice(-4).map(x=>({role:x.role,text:x.text}));
   chatLog.push({role:'child',text}); drawMsgs(true);
   let reply=null;
-  if(ONLINE){ try{ const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who:chatWho,text,history})}); if(r.ok) reply=await r.json(); }catch(e){} }
+  if(ONLINE){ try{ const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who:chatWho,text,history,lang:S.lang})}); if(r.ok) reply=await r.json(); }catch(e){} }
   if(!reply){ const o=rand(OFFLINE); reply={ar:o[0],fr:o[1]}; }
   chatLog.push({role:'ai',text:reply.ar,fr:reply.fr}); chatBusy=false; drawMsgs(); speak(reply.ar);
 }
@@ -804,16 +832,17 @@ const weakList = () => Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,8);
 $('#openParent').onclick=()=>show('parent');
 $('#gateOk').onclick=()=>{ if(+$('#gateA').value===gate[0]+gate[1]){ parentOpen=true; renderParent(); } else { sfxBad(); toast('Ce n’est pas la bonne réponse.'); } };
 $('#pVoice').onclick=()=>{ S.aiVoice=!S.aiVoice; ttsFails=0; save(); renderParent(); };
-$('#pReset').onclick=()=>{ if(!resetArmed){ resetArmed=true; renderParent(); return; } resetArmed=false; S.stars=[0,0,0,0,0,0,0]; S.miss={}; S.name=''; save(); renderParent(); toast('Progression effacée.'); };
+$('#pReset').onclick=()=>{ if(!resetArmed){ resetArmed=true; renderParent(); return; } resetArmed=false; S.stars=[0,0,0,0,0,0,0]; S.miss={}; S.name=''; S.voice=0; S.read={}; save(); renderParent(); toast('Progression effacée.'); };
 $('#pAsk').onclick=async()=>{
   const out=$('#pAdvice'); out.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
   let a=null;
-  if(ONLINE){ try{ const r=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stars:S.stars.join(' '),weak:weakList().map(([k,n])=>k+' ('+n+')').join(', ')})}); if(r.ok) a=await r.json(); }catch(e){} }
+  if(ONLINE){ try{ const r=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:S.lang,stars:S.stars.join(' '),weak:weakList().map(([k,n])=>k+' ('+n+')').join(', ')})}); if(r.ok) a=await r.json(); }catch(e){} }
   out.innerHTML = a ? `${esc(a.fr)}<br><b style="font-size:24px" dir="rtl">${esc(a.ar||'')}</b>` : 'Le conseil n’est pas disponible pour le moment. Réessayez plus tard.';
 };
 
 renderTitle(); setBg('map');
 if(ONLINE) fetch('/art/manifest.json').then(r=>r.ok?r.json():{}).then(m=>{ ART=m||{}; renderTitle(); setBg('map'); const on=document.querySelector('.screen.on'); if(on&&on.id==='map') renderMap(); }).catch(()=>{});
 </script>
+<script src="extras.js"></script>
 </body>
 </html>

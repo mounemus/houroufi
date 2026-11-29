@@ -1,5 +1,5 @@
 // Talk with one of the four guardians. Returns { ar, fr }.
-import { askJson, CHAT_MODEL, SAFETY, limited, params, isArabic, vocalised, clean } from '../lib/ai.js';
+import { askJson, CHAT_MODEL, SAFETY, limited, params, isArabic, vocalised, clean, helpLang } from '../lib/ai.js';
 
 const WHO = {
   loumi: 'Loumi (لُومِي), le petit gardien des lettres : courageux, curieux, patient. Il adore expliquer une lettre avec un mot simple.',
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   try {
     const out = await askJson({
       model: CHAT_MODEL,
-      system: `${SAFETY}\n\nTu es ${WHO[who]}\nRéponds en une ou deux phrases très courtes (12 mots arabes au maximum), puis donne la traduction française.\nRéponds UNIQUEMENT avec ce JSON : {"ar":"…","fr":"…"}`,
+      system: `${SAFETY}\n\nTu es ${WHO[who]}\nRéponds en une ou deux phrases très courtes (12 mots arabes au maximum), puis donne la traduction ${helpLang(p).adj} dans le champ "fr".\nRéponds UNIQUEMENT avec ce JSON : {"ar":"…","fr":"…"}`,
       prompt: `${history ? history + '\n' : ''}Enfant : ${text}`,
       maxOutputTokens: 400,
       check: o => isArabic(o.ar) && vocalised(o.ar)
