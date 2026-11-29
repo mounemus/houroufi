@@ -1,6 +1,6 @@
 // A short note for the parent, from the child's results. Returns { fr, ar }.
 // Only scores and letters are sent here, never the child's name.
-import { askJson, CHAT_MODEL, limited, params, clean } from '../lib/ai.js';
+import { askJson, CHAT_MODEL, limited, params, vocalised, clean } from '../lib/ai.js';
 
 export default async function handler(req, res) {
   if (limited(req, 6)) return res.status(429).json({ error: 'slow down' });
@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     });
     res.setHeader('X-Model', out._model);
     res.setHeader('Cache-Control', 'no-store');
-    res.status(200).json({ fr: clean(out.fr, 700), ar: clean(out.ar, 120) });
+    res.status(200).json({ fr: clean(out.fr, 700), ar: vocalised(String(out.ar || '')) ? clean(out.ar, 120) : '' });
   } catch (e) {
     res.status(502).json({ error: 'ai unavailable', detail: String(e.message || e).slice(0, 700) });
   }
