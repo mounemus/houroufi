@@ -15,19 +15,19 @@ export default async function handler(req, res) {
     const s = await askJson({
       model: STORY_MODEL,
       system: `${SAFETY}\n\nTu écris une mini-histoire à lire, avec des questions de compréhension.\nRéponds UNIQUEMENT avec ce JSON :\n{"ar":["phrase 1","phrase 2","phrase 3"],"fr":"traduction française de l'histoire","qs":[{"q":"question en arabe","fr":"question en français","choices":["bonne réponse","mauvaise","mauvaise"],"emoji":["🙂","🙂","🙂"]}]}`,
-      prompt: `Thème : ${theme}. Niveau ${level} sur 3 (niveau 1 : phrases de 3 ou 4 mots ; niveau 3 : phrases de 6 mots).\nExactement 3 phrases et exactement 3 questions. Chaque question a 3 choix d'un ou deux mots arabes vocalisés ; le PREMIER choix est la bonne réponse et elle se trouve dans l'histoire. "emoji" donne un émoji pour chaque choix.${weak ? `\nUtilise si possible des mots contenant ces lettres à réviser : ${weak}.` : ''}`,
-      maxOutputTokens: 900
-    });
-    const ok = Array.isArray(s.ar) && s.ar.length === 3 && s.ar.every(x => isArabic(x) && vocalised(x) && x.length < 90)
+      prompt: `Thème : ${theme}. Niveau ${level} sur 3 (niveau 1 : phrases de 3 ou 4 mots ; niveau 3 : phrases de 6 mots).\nExactement 3 phrases et exactement 3 questions. Chaque question a 3 choix d'un ou deux mots arabes vocalisés ; le PREMIER choix est la bonne réponse et elle se trouve dans l'histoire. "emoji" donne un émoji DIFFÉRENT qui illustre chaque choix. Les questions et les choix sont eux aussi entièrement vocalisés.${weak ? `\nUtilise si possible des mots contenant ces lettres à réviser : ${weak}.` : ''}`,
+      maxOutputTokens: 1500,
+      check: s => Array.isArray(s.ar) && s.ar.length === 3 && s.ar.every(x => isArabic(x) && vocalised(x) && x.length < 90)
       && Array.isArray(s.qs) && s.qs.length === 3
-      && s.qs.every(q => isArabic(q.q) && Array.isArray(q.choices) && q.choices.length === 3 && q.choices.every(isArabic) && new Set(q.choices).size === 3);
-    if (!ok) throw new Error('story failed validation');
+      && s.qs.every(q => isArabic(q.q) && Array.isArray(q.choices) && q.choices.length === 3 && q.choices.every(isArabic) && new Set(q.choices).size === 3)
+    });
+    res.setHeader('X-Model', s._model);
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({
       ar: s.ar.map(x => clean(x, 90)), fr: clean(s.fr, 400),
-      qs: s.qs.map(q => ({ q: clean(q.q, 80), fr: clean(q.fr, 120), choices: q.choices.map((c, i) => ({ text: clean(c, 30), emoji: clean((q.emoji || [])[i], 4), ok: i === 0 })) }))
+      qs: s.qs.map(q => ({ q: clean(q.q, 80), fr: clean(q.fr, 120), choices: q.choices.map((c, i) => ({ text: clean(c, 30), emoji: new Set(q.emoji || []).size === 3 ? clean(q.emoji[i], 4) : '', ok: i === 0 })) }))
     });
   } catch (e) {
-    res.status(502).json({ error: 'ai unavailable', detail: String(e.message || e).slice(0, 200) });
+    res.status(502).json({ error: 'ai unavailable', detail: String(e.message || e).slice(0, 700) });
   }
 }
