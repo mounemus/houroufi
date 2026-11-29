@@ -551,7 +551,7 @@ function genSentences(){
 async function aiStory(){
   if(!ONLINE) return null;
   try{
-    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),12000);
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),25000);
     const done=S.stars[6]; const weak=Object.keys(S.miss).filter(k=>/^[LP]:/.test(k)).map(k=>k.slice(2)).slice(0,5).join(' ');
     const r=await fetch('/api/story?level='+Math.min(3,done+1)+'&weak='+encodeURIComponent(weak),{signal:ctl.signal}); clearTimeout(t);
     if(!r.ok) return null;
@@ -559,9 +559,12 @@ async function aiStory(){
     return { ai:true, ar:s.ar, fr:s.fr, qs:s.qs.map(q=>[q.q,q.fr,q.choices.map(c=>[(c.emoji?c.emoji+' ':'')+c.text,c.ok?1:0])]) };
   }catch(e){ return null; }
 }
+/* the next story is written in the background as soon as the palace is open */
+let storyP=null;
+function warmStory(){ if(ONLINE && !storyP && S.stars[5]>0) storyP=aiStory(); }
 async function genStories(){
   const out=[];
-  const fresh=await aiStory();
+  const fresh=await (storyP||aiStory()); storyP=null;
   const list = fresh ? [fresh, rand(STORIES)] : STORIES;
   list.forEach(st=>{
     const text = `${st.ai?'<span class="ai-tag">✨ histoire nouvelle</span>':''}<div class="story">${st.ar.join(' ')}<span class="fr">${st.fr}</span></div>`;
@@ -606,6 +609,7 @@ $('#avOk').onclick=()=>{ S.name=$('#avName').value.trim()||'حَارِس'; save(
 const unlocked = i => i===0 || S.stars[i-1]>0;
 const starStr = n => '⭐'.repeat(n)+'<span style="opacity:.25">'+'⭐'.repeat(3-n)+'</span>';
 function renderMap(){
+  warmStory();
   $('#totalStars').textContent=S.stars.reduce((a,b)=>a+b,0);
   $('#mapAv').innerHTML=avatar(56);
   const done=S.stars.filter(x=>x>0).length;
